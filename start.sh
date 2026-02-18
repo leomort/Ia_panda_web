@@ -1,9 +1,4 @@
 #!/bin/bash
-# Torna executável
-chmod +x main_whatsappweb.py
-
-# Instala dependências do playwright
-playwright install --with-deps
-
-# Roda o bot
+# Start do bot Panda WhatsApp Web
+echo "🚀 Iniciando Panda IA WhatsApp Web..."
 python main_whatsappweb.py

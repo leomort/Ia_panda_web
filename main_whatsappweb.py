@@ -1,15 +1,15 @@
 import time
-import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from flask import Flask
 from threading import Thread
+import os
 
 # =======================
 # CONFIGURAÇÃO PRINCIPAL
 # =======================
 GRUPO_ALVO = "Panda Promoções"       # Nome exato do grupo do WhatsApp
-MENSAGEM = "🚀 Olá pessoal! Promoções fresquinhas do Panda IA chegando! 🐼"  # Mensagem que será enviada
+MENSAGEM = "🚀 Olá pessoal! Promoções fresquinhas do Panda IA chegando! 🐼"  # Mensagem
 INTERVALO = 60                        # Tempo entre envios em segundos
 WHATSAPP_STATE_FILE = "whatsapp_state.json"
 
@@ -19,7 +19,7 @@ WHATSAPP_STATE_FILE = "whatsapp_state.json"
 def enviar_whatsapp_web(context):
     page = context.new_page()
     page.goto("https://web.whatsapp.com/")
-    time.sleep(10)  # espera carregar
+    time.sleep(10)  # espera carregar QR ou conversa
     try:
         page.locator(f'span[title="{GRUPO_ALVO}"]').click()
         time.sleep(1)
@@ -38,17 +38,17 @@ def iniciar_bot():
         if Path(WHATSAPP_STATE_FILE).exists():
             context = p.chromium.launch_persistent_context(
                 user_data_dir="whatsapp_session",
-                headless=True,
+                headless=True,  # HEADLESS para cloud
                 storage_state=WHATSAPP_STATE_FILE
             )
             print("📌 Sessão carregada com sucesso")
         else:
             context = p.chromium.launch_persistent_context(
                 user_data_dir="whatsapp_session",
-                headless=False
+                headless=True
             )
-            print("🚨 Faça login no WhatsApp Web")
-            input("📌 Pressione ENTER após escanear o QR code")
+            print("🚨 Faça login no WhatsApp Web localmente")
+            input("📌 Pressione ENTER após escanear o QR code localmente")
             context.storage_state(path=WHATSAPP_STATE_FILE)
             print("✅ Sessão salva para próximas execuções!")
 
@@ -72,5 +72,6 @@ def health():
 if __name__ == "__main__":
     print("🚀 Iniciando Panda IA WhatsApp Web")
     Thread(target=iniciar_bot, daemon=True).start()
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 5000))  # Railway usa variável PORT
     app.run(host="0.0.0.0", port=port)
+

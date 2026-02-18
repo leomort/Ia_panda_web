@@ -10,6 +10,4 @@ COPY . .
 
 RUN chmod +x start.sh
 
-ENV PORT 5000
-CMD ["python", "main_whatsappweb.py"]
-
+CMD ["./start.sh"]
